@@ -15,6 +15,8 @@ Covers:
 
 from __future__ import annotations
 
+import pathlib
+
 import discord
 
 from eldritch_dm.bot.qr import render_qr_for_embed
@@ -22,6 +24,7 @@ from eldritch_dm.bot.qr import render_qr_for_embed
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
 _PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+_LOBBY_SRC = pathlib.Path(__file__).resolve().parents[2] / "src/eldritch_dm/bot/cogs/lobby.py"
 
 
 # ── Tests ──────────────────────────────────────────────────────────────────────
@@ -77,7 +80,7 @@ def test_render_qr_non_empty_output():
 def test_lobby_does_not_import_segno_directly():
     """After the refactor, lobby.py should not contain 'import segno'."""
     # Read source directly to check imports without executing the module
-    with open("/Users/shoemoney/Services/DiscordDM/src/eldritch_dm/bot/cogs/lobby.py") as fh:
+    with open(_LOBBY_SRC) as fh:
         source = fh.read()
 
     assert "import segno" not in source, (
@@ -87,7 +90,7 @@ def test_lobby_does_not_import_segno_directly():
 
 def test_lobby_imports_render_qr_for_embed():
     """After the refactor, lobby.py imports render_qr_for_embed from qr.py."""
-    with open("/Users/shoemoney/Services/DiscordDM/src/eldritch_dm/bot/cogs/lobby.py") as fh:
+    with open(_LOBBY_SRC) as fh:
         source = fh.read()
 
     assert "render_qr_for_embed" in source, (

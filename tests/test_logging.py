@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import pathlib
 import subprocess
 import sys
 
@@ -146,8 +147,6 @@ class TestImportLinter:
         lint_imports_bin = shutil.which("lint-imports")
         if lint_imports_bin is None:
             # Fall back to finding it in the venv
-            import pathlib
-
             venv_bin = pathlib.Path(sys.executable).parent / "lint-imports"
             lint_imports_bin = str(venv_bin) if venv_bin.exists() else "lint-imports"
 
@@ -155,7 +154,7 @@ class TestImportLinter:
             [lint_imports_bin, "--config", "pyproject.toml"],
             capture_output=True,
             text=True,
-            cwd="/Users/shoemoney/Services/DiscordDM",
+            cwd=pathlib.Path(__file__).resolve().parents[1],
         )
         assert result.returncode == 0, (
             f"import-linter failed:\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"

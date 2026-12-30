@@ -107,23 +107,26 @@ class TestRunOcrmac:
             with pytest.raises(UnavailableOCRBackend):
                 run_ocrmac(b"fake_image_bytes")
 
-    def test_returns_text_and_confidence(self, mock_ocrmac_regions):
+    def test_returns_text_and_confidence(self, mock_ocrmac_regions, png_bytes):
         fake_ocrmac = MagicMock()
         fake_ocr_instance = MagicMock()
-        fake_ocr_instance.recognize.return_value = mock_ocrmac_regions
+        # ocrmac >=1.0 returns (text, confidence, bbox) tuples.
+        fake_ocr_instance.recognize.return_value = [
+            (r.text, r.confidence, (0.0, 0.0, 1.0, 1.0)) for r in mock_ocrmac_regions
+        ]
         fake_ocrmac.OCR.return_value = fake_ocr_instance
 
         with (
             patch("importlib.util.find_spec", return_value=MagicMock()),
-            patch.dict("sys.modules", {"ocrmac": fake_ocrmac}),
+            patch.dict("sys.modules", {"ocrmac": fake_ocrmac, "ocrmac.ocrmac": fake_ocrmac}),
         ):
-            text, conf = run_ocrmac(b"fake_image_bytes")
+            text, conf = run_ocrmac(png_bytes)
 
         assert "Character Sheet" in text
         assert "Thalindra Wizard 5" in text
         assert abs(conf - 0.95) < 1e-9
 
-    def test_empty_regions_returns_empty_text(self):
+    def test_empty_regions_returns_empty_text(self, png_bytes):
         fake_ocrmac = MagicMock()
         fake_ocr_instance = MagicMock()
         fake_ocr_instance.recognize.return_value = []
@@ -131,9 +134,9 @@ class TestRunOcrmac:
 
         with (
             patch("importlib.util.find_spec", return_value=MagicMock()),
-            patch.dict("sys.modules", {"ocrmac": fake_ocrmac}),
+            patch.dict("sys.modules", {"ocrmac": fake_ocrmac, "ocrmac.ocrmac": fake_ocrmac}),
         ):
-            text, conf = run_ocrmac(b"blank_image")
+            text, conf = run_ocrmac(png_bytes)
 
         assert text == ""
         assert conf == 0.0

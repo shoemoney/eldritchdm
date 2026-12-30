@@ -7,10 +7,25 @@ from __future__ import annotations
 import logging
 import sys
 
+import aiosqlite.core
 import pytest
 import structlog
 
 from eldritch_dm.config import get_settings
+
+# aiosqlite connections are non-daemon threads. A test that leaks one (never
+# awaits close()) keeps the interpreter alive after the session finishes, which
+# hung CI jobs until the 6h runner limit even though every test had passed.
+# Marking them daemonic lets the process exit regardless of leaks.
+_aiosqlite_init = aiosqlite.core.Connection.__init__
+
+
+def _daemonic_aiosqlite_init(self, *args, **kwargs):  # type: ignore[no-untyped-def]
+    _aiosqlite_init(self, *args, **kwargs)
+    self.daemon = True
+
+
+aiosqlite.core.Connection.__init__ = _daemonic_aiosqlite_init  # type: ignore[method-assign]
 
 # Cog modules that EldritchBot.setup_hook() loads via load_extension.
 # discord.py's load_extension REPLACES sys.modules[name] with a freshly

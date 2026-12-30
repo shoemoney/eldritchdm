@@ -1,9 +1,9 @@
 ---
 phase: 33
 plan: 01
+requirements_completed: [DOCS-04, DOCS-05, DOCS-06]
 subsystem: docs
 tags: [docs, changelog, readme, milestone-archive, v1.12]
-requirements_completed: [DOCS-04, DOCS-05, DOCS-06]
 requires: []
 provides: [CHANGELOG.md, README v1.11 status]
 affects: [README.md, INSTALL.md, docs/TROUBLESHOOTING.md, docs/UPGRADE.md]
