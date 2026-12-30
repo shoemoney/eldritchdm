@@ -374,6 +374,7 @@ def test_systemd_unit_fields() -> None:
 # ──────────────────────────────────────────────────────────────────────────────
 # Test 12: install-launchd.sh — shebang, set -euo pipefail, idempotent, DRY_RUN
 # ──────────────────────────────────────────────────────────────────────────────
+@pytest.mark.skipif(shutil.which("plutil") is None, reason="install-launchd.sh needs macOS plutil")
 def test_install_launchd_script() -> None:
     assert INSTALL_SH.exists()
     assert os.access(INSTALL_SH, os.X_OK), "install-launchd.sh must be executable"
