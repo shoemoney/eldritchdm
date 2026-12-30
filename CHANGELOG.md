@@ -15,6 +15,7 @@ Each entry below condenses the headline accomplishments from a shipped milestone
 - CI pytest step hung until the 6h runner limit even though every test had passed: leaked `aiosqlite` connection threads are non-daemon and kept the interpreter alive after the session. The test conftest now marks them daemonic.
 - Four tests no longer fail off the author's machine: `test_qr.py` and `test_logging.py` used a hardcoded `/Users/shoemoney/...` checkout path, and the two `run_ocrmac` tests mocked the pre-1.0 `ocrmac` API (they now stub `ocrmac.ocrmac` and return `(text, confidence, bbox)` tuples).
 - `test_install_launchd_script` is skipped where macOS `plutil` is missing (Linux CI) instead of failing.
+- Phase 28-33 SUMMARY files gained the `requirements_completed:` frontmatter key via `scripts/audit/backfill_summary_frontmatter.py --apply`, so the SUMMARY frontmatter CI gate passes on Linux.
 
 ## [v1.11] - 2026-05-26
 
